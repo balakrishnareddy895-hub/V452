@@ -32,12 +32,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Latest Zip Archive
+      - name: Extract Latest Zip Archive & Patch Imports
         run: |
           ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
             echo "Unzipping $ZIP_FILE..."
             unzip -oq "$ZIP_FILE"
+          fi
+          
+          REEL_FILE=$(find . -name "ReelPlayerScreen.kt" | head -n 1)
+          if [ -n "$REEL_FILE" ] && ! grep -q "import kotlinx.coroutines.launch" "$REEL_FILE"; then
+            echo "Adding missing coroutine launch import to $REEL_FILE..."
+            sed -i 's/^package .*/&\nimport kotlinx.coroutines.launch/' "$REEL_FILE"
           fi
 
       - name: Set up JDK 17
