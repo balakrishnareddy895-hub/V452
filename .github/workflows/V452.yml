@@ -32,7 +32,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Latest Zip Archive & Patch Imports
+      - name: Extract Latest Zip Archive & Patch ReelPlayerScreen
         run: |
           ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
@@ -41,9 +41,15 @@ jobs:
           fi
           
           REEL_FILE=$(find . -name "ReelPlayerScreen.kt" | head -n 1)
-          if [ -n "$REEL_FILE" ] && ! grep -q "import kotlinx.coroutines.launch" "$REEL_FILE"; then
-            echo "Adding missing coroutine launch import to $REEL_FILE..."
-            sed -i 's/^package .*/&\nimport kotlinx.coroutines.launch/' "$REEL_FILE"
+          if [ -n "$REEL_FILE" ]; then
+            if ! grep -q "ExperimentalMaterial3Api" "$REEL_FILE"; then
+              echo "Adding ExperimentalMaterial3Api OptIn to $REEL_FILE..."
+              sed -i '1i @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)' "$REEL_FILE"
+            fi
+            if ! grep -q "import kotlinx.coroutines.launch" "$REEL_FILE"; then
+              echo "Adding coroutine launch import to $REEL_FILE..."
+              sed -i 's/^package .*/&\nimport kotlinx.coroutines.launch/' "$REEL_FILE"
+            fi
           fi
 
       - name: Set up JDK 17
